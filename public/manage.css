@@ -1,0 +1,99 @@
+/* 색과 기본 컨트롤은 theme.css에 있다. */
+a { color: var(--accent-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+a:hover { text-decoration: underline; }
+small { display: block; color: var(--ink-2); font-size: 13px; font-weight: 400; }
+.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+nav, main { width: min(980px, 100% - 40px); margin: auto; }
+nav { display: flex; align-items: center; gap: 10px; min-height: 60px; }
+nav b { font-size: 17px; } nav a { margin-left: auto; font-size: 14px; }
+#refresh { width: 38px; padding: 0; font-size: 18px; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) { #refresh:disabled { animation: spin .8s linear infinite; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+.tabs { display: flex; gap: 4px; margin: 22px 0 18px; border-bottom: 1px solid var(--line); }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; color: var(--ink-2); padding: 0 14px; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--accent); }
+.tabs span { color: var(--ink-2); font-weight: 400; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; min-height: 38px; }
+.head p, .foot { color: var(--ink-2); font-size: 14px; }
+.foot { margin: 12px 2px 40px; }
+#pc { margin-bottom: 40px; padding: 10px 16px; }
+#pc .option:has(:disabled) { cursor: default; }
+#error { background: var(--crit-tint); color: var(--crit-ink); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+#banner, .warning { background: var(--warn-tint); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.card > * + * { border-top: 1px solid var(--line); }
+.device, .actions, .buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.device { font-size: 16px; }
+.blank { padding: 28px 20px; text-align: center; color: var(--ink-2); }
+
+article { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.5fr) auto; align-items: center; gap: 8px 24px; padding: 14px 20px; }
+article.off { color: var(--ink-2); }
+.shows { font-size: 14px; color: var(--ink-2); } .shows .miss { color: var(--warn-ink); font-weight: 600; }
+.actions { justify-content: flex-end; }
+.actions button { font-size: 14px; }
+.menu { position: relative; }
+.menu summary { font-size: 20px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; list-style: none; color: var(--ink-2); }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:hover { background: var(--sunken); }
+.menu > div { position: absolute; z-index: 2; right: 0; top: calc(100% + 4px); min-width: 170px; padding: 5px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: 0 8px 24px #0003; }
+.menu div button { display: block; width: 100%; text-align: left; border-color: transparent; background: none; }
+.menu div button:hover { background: var(--sunken); }
+.red { color: var(--crit-ink); }
+
+.note-row { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(0, 1fr) minmax(240px, 1.4fr); align-items: center; gap: 6px 20px; padding: 9px 20px; }
+.note-row .left { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.note-edit { display: flex; gap: 6px; flex-wrap: wrap; } .note-edit input { flex: 1; min-width: 140px; border-color: var(--line); }
+.note-edit .import { font-size: 13px; white-space: normal; padding-block: 6px; }
+.note-edit small { flex-basis: 100%; }
+.note-more summary { padding: 11px 20px; color: var(--ink-2); font-size: 14px; cursor: pointer; }
+.note-more[open] summary { border-bottom: 1px solid var(--line); } .note-more .note-row + .note-row { border-top: 1px solid var(--line); }
+
+.org-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px 20px; padding: 16px 20px; }
+.org-title { display: flex; align-items: flex-start; gap: 6px 10px; }
+.org-links { margin: 0; padding: 0; list-style: none; min-width: 0; }
+.org-links li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.org-links span { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.org-note .memo { color: var(--ink); }
+.org-none { font-weight: 600; }
+.org-connected { padding: 10px 12px; border-radius: 10px; background: var(--sunken); }
+.org-note { white-space: pre-wrap; font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+
+dialog { color: inherit; background: var(--surface); border: 1px solid var(--line); width: min(500px, 100% - 24px); padding: 24px; border-radius: 16px; max-height: 94vh; }
+dialog::backdrop { background: #0009; }
+dialog h2 { font-size: 19px; margin-bottom: 16px; }
+.field { display: block; font-weight: 600; font-size: 14px; margin-top: 14px; }
+.field i { font-style: normal; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.field small { margin-top: 5px; }
+.field input, .field textarea { display: block; width: 100%; margin-top: 6px; min-height: 42px; font-size: 15px; font-weight: 400; }
+.field textarea { padding: 9px 12px; resize: vertical; }
+fieldset { border: 0; border-top: 1px solid var(--line); padding: 14px 0 0; margin: 16px 0 0; } legend { float: left; width: 100%; padding: 0; font-weight: 650; font-size: 14px; margin-bottom: 6px; } legend + * { clear: both; } legend + small { margin-bottom: 6px; }
+input:is([type=checkbox], [type=radio]) { accent-color: #1f6fd6; width: 17px; height: 17px; min-height: 0; margin: 3px 0 0; padding: 0; flex: none; }
+.option { display: flex; gap: 10px; padding: 4px 0; cursor: pointer; }
+.inline { display: flex; flex-wrap: wrap; gap: 0 18px; }
+#accounts { max-height: min(170px, 26vh); overflow: auto; padding: 6px 14px; background: var(--sunken); border-radius: 8px; margin-top: 4px; font-size: 14px; }
+.levels { padding: 4px 0 6px; }
+.levels > b { font-weight: 400; } .levels .option { padding-left: 4px; }
+#key-match { margin: 2px 0 4px 31px; } #key-match.miss { color: var(--warn-ink); }
+.buttons { justify-content: flex-end; margin-top: 20px; }
+/* 계정을 직접 고르면 창이 길어진다. 내용만 스크롤하고 저장 버튼은 늘 보이게 둔다. */
+#edit { padding: 0; overflow: hidden; }
+#editor { display: flex; flex-direction: column; max-height: calc(94vh - 2px); }
+#editor .scroll { overflow: auto; padding: 24px 24px 18px; }
+#editor .buttons { margin: 0; padding: 12px 24px 18px; border-top: 1px solid var(--line); }
+#problem, #org-status { color: var(--crit-ink); font-size: 14px; margin-top: 12px; }
+#problem { flex: 1 0 100%; margin: 0; } #problem:empty { display: none; }
+#warning { color: var(--ink-2); }
+#notice { pointer-events: none; position: fixed; z-index: 3; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 11px 18px; border-radius: 10px; color: var(--page); background: var(--ink); width: max-content; max-width: 94%; }
+
+@media (max-width: 760px) {
+  nav, main { width: calc(100% - 32px); }
+  .tabs { overflow-x: auto; margin-top: 12px; } .tabs button { padding: 0 10px; font-size: 14px; }
+  article, .org-row { grid-template-columns: 1fr; padding: 16px; }
+  .actions { justify-content: flex-start; } .actions .menu { margin-left: auto; }
+  .menu summary { width: 44px; height: 44px; } #refresh { width: 44px; }
+  .note-row { grid-template-columns: 1fr; padding: 12px 16px; }
+  .field input, .field textarea, .note-edit input { font-size: 16px; }
+  .option { padding: 7px 0; }
+}
+@media (max-width: 420px) { nav { gap: 6px; } nav b { font-size: 15px; white-space: nowrap; } #end { padding: 0 8px; } nav .tag { display: none; } .head { flex-wrap: wrap; } }

@@ -1,0 +1,60 @@
+/* 대시보드와 관리 화면이 함께 쓰는 색, 글꼴, 기본 컨트롤. 화면별 모양은 app.css와 manage.css에 둔다. */
+:root {
+  color-scheme: light dark;
+  --page: #f6f7f9; --surface: #fff; --sunken: #f0f2f5; --hover: #f4f6f8;
+  --ink: #16191d; --ink-2: #5b636e; --line: #e2e5ea; --line-strong: #c9ced6;
+  --accent: #1f6fd6; --accent-ink: #1a5fba; --accent-tint: #e8f0fc;
+  /* 막대. 낮음과 위험은 숫자 글자색도 함께 바꾼다. */
+  --bar: #2f7de1; --track: #e6e9ee;
+  --good: #14935a; --warn: #c47a00; --crit: #d13438; --idle: #767e8a;
+  --warn-ink: #8a5300; --crit-ink: #b3262b;
+  --warn-tint: #fdf1da; --crit-tint: #fdeaea;
+  --radius: 12px;
+  font: 15px/1.5 Pretendard, "Pretendard Variable", -apple-system, "Segoe UI Variable Text", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0c0d0f; --surface: #16181b; --sunken: #1e2125; --hover: #1d2024;
+    --ink: #eceef1; --ink-2: #9aa3af; --line: #282c31; --line-strong: #3d434b;
+    --accent: #5a9df0; --accent-ink: #8bbcf7; --accent-tint: #1b2c44;
+    --bar: #4a90ea; --track: #2a2e34;
+    --good: #35b57c; --warn: #e0a030; --crit: #ea5a5e; --idle: #7b838f;
+    --warn-ink: #edb95c; --crit-ink: #f58d90;
+    --warn-tint: #33280f; --crit-tint: #3a1d1f;
+  }
+}
+/* 공급자 색은 이름 옆의 작은 표식에만 쓴다. 상태 색과 헷갈리지 않게 넓은 면에는 칠하지 않는다. */
+[data-provider] { --brand: #7b838f; }
+[data-provider="claude"] { --brand: #d0694a; }
+[data-provider="codex"] { --brand: #8064dc; }
+[data-provider="openai-api"] { --brand: #23967a; }
+[data-provider="claude-api"], [data-provider="claude-compatible-api"] { --brand: #b0793f; }
+[data-provider="gemini-api"], [data-provider="vertex-api"] { --brand: #4a86e8; }
+[data-provider="xai-api"] { --brand: #5d6b7c; }
+[data-provider="meta-api"] { --brand: #c4549b; }
+[data-provider="openai-compatible-api"] { --brand: #a88414; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p { margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; white-space: nowrap; }
+.muted { color: var(--ink-2); font-weight: 400; }
+
+button, select, input, textarea { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; min-height: 38px; padding: 0 12px; }
+button { cursor: pointer; white-space: nowrap; font-weight: 500; }
+button:hover { background: var(--hover); }
+button:disabled { opacity: .5; cursor: default; }
+button.quiet { background: none; border-color: transparent; color: var(--ink-2); }
+button.quiet:hover { background: var(--sunken); color: var(--ink); }
+button.primary { background: #1f6fd6; border-color: #1f6fd6; color: #fff; font-weight: 600; }
+button.primary:hover { background: #1a5fba; }
+button.danger { background: #c22d32; border-color: #c22d32; color: #fff; font-weight: 600; }
+button.danger:hover { background: #a6252a; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mark { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--brand, var(--idle)); }
+.tag { font-size: 12px; line-height: 20px; padding: 0 7px; border-radius: 6px; background: var(--sunken); color: var(--ink-2); white-space: nowrap; font-weight: 500; }
+.tag.warn { background: var(--warn-tint); color: var(--warn-ink); }
+.tag.crit { background: var(--crit-tint); color: var(--crit-ink); }
+@media (max-width: 760px) { button, select, input { min-height: 44px; } }
+@media (forced-colors: active) { .mark { forced-color-adjust: none; } }

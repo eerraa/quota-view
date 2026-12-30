@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="manager" content="SESSION_NONCE">
+<title>Quota View 관리</title>
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/manage.css">
+<script type="module" src="/manage.js"></script>
+</head>
+<body>
+<header class="top"><nav><img src="/icon.svg" width="28" height="28" alt=""><b>Quota View 관리</b>
+<span class="tag">이 PC 전용</span><a id="dashboard" target="_blank" rel="noreferrer">대시보드 ↗</a>
+<button id="refresh" class="quiet" aria-label="새로고침" title="새로고침 (F5). 열어 두면 5초마다 스스로 바뀝니다">↻</button>
+<button id="end" class="quiet" title="15분 동안 쓰지 않으면 저절로 종료됩니다">종료</button></nav></header>
+<main>
+<h1 class="sr">Quota View 관리</h1>
+<div class="tabs" role="tablist" aria-label="관리 항목">
+  <button role="tab" id="tab-tokens" aria-controls="tokens" aria-selected="true">조회 토큰 <span id="count"></span></button>
+  <button role="tab" id="tab-notes" aria-controls="notes" aria-selected="false" tabindex="-1">계정 메모</button>
+  <button role="tab" id="tab-org" aria-controls="org" aria-selected="false" tabindex="-1">OpenAI 관리자 키 <span id="org-count"></span></button>
+</div>
+<div id="error" role="alert" hidden></div>
+<p id="banner" role="status" hidden></p>
+
+<section id="tokens" role="tabpanel" aria-labelledby="tab-tokens">
+  <div class="head"><p>기기마다 하나씩 발급하고, 그 기기에서 볼 수 있는 정보를 정합니다.</p>
+    <button class="primary" id="new" disabled>새 토큰</button></div>
+  <p id="unmatched" class="warning" role="status" hidden></p>
+  <div id="rows" class="card"></div>
+  <p class="foot">복사한 토큰은 클립보드 기록에 남습니다. 붙여 넣은 뒤 지우세요.</p>
+</section>
+
+<section id="notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+  <div class="head"><p>메모를 적으면 자동 번호 대신 메모가 계정 이름으로 보입니다. 입력란을 벗어나거나 Enter를 누르면 저장됩니다. <span id="note-scope"></span></p></div>
+  <div id="note-list" class="card"></div>
+  <p class="foot">이메일을 적으면 표시하는 기기에도 그대로 보입니다. CPA에서 바꾼 계정은 몇 초 뒤 여기에 나타나고, CPA에 적은 메모(Note, Remark)는 가져오기를 눌러야 옮겨집니다. <span id="unsupported"></span></p>
+</section>
+
+<section id="org" role="tabpanel" aria-labelledby="tab-org" hidden>
+  <div class="head"><p>API 키별 비용을 읽는 데 씁니다. 조직마다 하나씩 등록합니다.
+    <a href="https://platform.openai.com/settings/organization/admin-keys" target="_blank" rel="noreferrer">키 발급 ↗</a></p>
+    <button id="org-add" class="primary" disabled>관리자 키 등록</button></div>
+  <div id="org-list" class="card" aria-live="polite"></div>
+  <p class="foot" id="org-scope"></p>
+</section>
+
+<section class="card" id="pc" aria-label="이 PC">
+  <label class="option"><input type="checkbox" role="switch" id="autostart" aria-describedby="autostart-help" disabled><span>Windows에 로그인하면 자동으로 실행<small id="autostart-help">확인 중…</small></span></label>
+</section>
+</main>
+
+<dialog id="edit" aria-labelledby="edit-title">
+<form id="editor"><div class="scroll">
+<h2 id="edit-title">새 토큰</h2>
+<label class="field">기기 이름<input id="name" required maxlength="32" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,31}" placeholder="예: Studio-Mac" autocomplete="off" aria-describedby="name-help">
+<small id="name-help"></small></label>
+<fieldset><legend>접속</legend>
+<label class="option"><input type="checkbox" id="internet"><span>인터넷에서도 접속 허용<small>끄면 이 PC와 내 Tailscale 기기에서만 열립니다. 켜면 토큰을 가진 사람은 어디서나 볼 수 있습니다</small></span></label></fieldset>
+<fieldset><legend>볼 수 있는 계정</legend>
+<div id="range" class="inline"></div>
+<small id="range-help" hidden>API 키와 비용은 보이지 않습니다. 함께 보려면 모두나 직접 선택을 고르세요</small>
+<div id="accounts" role="group" aria-label="볼 계정 선택" hidden></div></fieldset>
+<fieldset id="permissions"><legend>함께 보여 줄 정보</legend>
+<small>잔여량, 요금제, 비활성 구독은 항상 보입니다</small></fieldset>
+</div>
+<div class="buttons"><p id="problem" role="alert"></p><button type="button" data-close>취소</button><button class="primary" type="submit" id="save">발급</button></div>
+</form></dialog>
+
+<dialog id="org-dialog" aria-labelledby="org-heading">
+<form id="org-form" autocomplete="off">
+<h2 id="org-heading">관리자 키 등록</h2>
+<div id="org-connected" class="org-connected"></div>
+<label class="field" id="org-field">관리자 키<input id="org-secret" type="password" required maxlength="1109" placeholder="sk-admin-…" autocomplete="new-password" spellcheck="false">
+<small id="org-help">프로젝트, 프로젝트 API 키, 사용량, 비용의 읽기 권한이 필요합니다. Windows 자격 증명 관리자에 저장하고 다시 보여 주지 않습니다.</small></label>
+<div id="org-details">
+<label class="field">메모 <i>선택, 이 관리 화면에만 표시</i><textarea id="org-note" rows="2" maxlength="160" autocomplete="off"></textarea></label>
+<label class="field">조직 잔액 (USD) <i>선택, 다른 기기에 표시</i><input id="org-balance" inputmode="decimal" maxlength="18" placeholder="비우면 표시하지 않음" autocomplete="off">
+<small>저절로 줄어들지 않습니다. <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noreferrer">OpenAI 결제 화면 ↗</a>에서 확인한 값을 적으세요.</small></label>
+</div>
+<p role="status" id="org-status"></p>
+<div class="buttons"><button type="button" data-close>취소</button><button id="org-save" class="primary">확인 후 저장</button></div>
+</form></dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="warning"></p>
+<div class="buttons"><button data-close autofocus>취소</button><button id="apply" class="danger"></button></div></dialog>
+<div id="notice" hidden role="status"></div>
+</body>
+</html>

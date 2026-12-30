@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Quota View</title>
+<link rel="icon" href="/quota/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/quota/assets/theme.css">
+<link rel="stylesheet" href="/quota/assets/app.css">
+<script src="/quota/assets/app.js" type="module"></script>
+</head>
+<body>
+<noscript><p class="noscript">이 화면을 보려면 JavaScript가 필요합니다.</p></noscript>
+
+<main id="login" class="login" hidden>
+  <form id="login-form" method="post" action="/quota/session">
+    <img src="/quota/assets/icon.svg" alt="" width="40" height="40">
+    <h1>Quota View</h1>
+    <p>메인 PC의 ‘Quota View 토큰 관리’에서 복사한 토큰을 붙여 넣으세요.</p>
+    <input class="sr" type="text" autocomplete="username" value="quota-view" tabindex="-1" aria-hidden="true" readonly>
+    <label for="token">조회 토큰</label>
+    <input id="token" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+    <p id="login-error" class="error" role="alert" hidden></p>
+    <button class="primary" type="submit">로그인</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="top">
+    <h1>Quota View</h1>
+    <p id="updated" class="muted"></p>
+    <div class="actions">
+      <span id="viewer" title="이 화면을 연 조회 토큰"></span>
+      <button id="refresh" type="button" class="quiet" aria-label="새로고침" title="새로고침">↻</button>
+      <button id="logout" type="button" class="quiet">로그아웃</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="banner" class="banner" role="status" hidden></p>
+    <p id="own-notice" class="banner" role="status" hidden></p>
+    <div id="now" hidden></div>
+
+    <section aria-label="구독 잔여량">
+      <div class="toolbar">
+        <div id="status" role="group" aria-label="상태로 거르기"></div>
+        <div class="filters">
+          <select id="f-provider" aria-label="공급자"><option value="">모든 공급자</option></select>
+          <select id="f-sort" aria-label="정렬">
+            <optgroup label="같은 순위 안에서 정렬">
+            <option value="plan">요금제 높은 순</option>
+            <option value="status">사용 가능한 순</option>
+            <option value="five_hour">5시간 많이 남은 순</option>
+            <option value="weekly">주간 많이 남은 순</option>
+            <option value="reset">초기화 빠른 순</option>
+            <option value="observed">최근 관측 순</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div id="rows" class="table" role="table" aria-label="구독 계정"></div>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+
+    <section id="api" aria-labelledby="api-title" hidden>
+      <header><h2 id="api-title">API 키 <span id="api-count" class="muted"></span></h2><p id="api-total" class="muted"></p></header>
+      <div id="api-rows" class="table" role="table" aria-labelledby="api-title"></div>
+      <h3 id="api-rest-title" hidden>비용을 조회하지 않는 연결</h3>
+      <ul id="api-rest" aria-label="비용을 조회하지 않는 API"></ul>
+    </section>
+
+    <details class="help">
+      <summary>표시 설명</summary>
+      <dl>
+        <dt>순위</dt><dd>CPA가 계정을 쓰는 순서입니다. 1순위를 먼저 쓰고, 막히면 다음 순위로 넘어갑니다. 파란 점은 지금 차례, 곧 쓸 수 있는 계정이 있는 가장 앞 순위입니다. 쓰는 중이라는 뜻은 아닙니다. 상황에 따라 다른 순위의 계정도 함께 쓰일 수 있습니다.</dd>
+        <dt>사용 중</dt><dd>최근 1분에 끝난 요청입니다. 제목이 ‘내 사용 중’이면 이 토큰과 이름이 같은 API 키로 보낸 요청만, ‘사용 중’이면 모든 기기의 요청을 셉니다. 사용 경로 그림은 실행 환경 → 모델 → 계정 순으로 읽으세요. 선이 굵을수록 완료 건수가 많습니다. 실패한 요청도 포함하며, 답변을 받는 중인 요청은 끝난 뒤에 나타납니다.</dd>
+        <dt>↻</dt><dd>한도가 초기화될 때까지 남은 시간과 그 시각입니다.</dd>
+        <dt>빗금 막대</dt><dd>확인한 지 오래된 값입니다. 기준은 30분이고, 요청이 없던 계정은 2시간입니다. 사용할 수 없다는 뜻은 아닙니다.</dd>
+        <dt>–</dt><dd>그 구독이 제공하지 않는 한도입니다. 주간 한도만 있는 구독은 정상입니다.</dd>
+        <dt>확인 불가</dt><dd>값을 받지 못해 얼마나 남았는지 모릅니다.</dd>
+        <dt>새로고침</dt><dd>메인 PC에 모아 둔 값을 다시 읽습니다. 보고 있는 창은 5초, 뒤에 있는 창은 30초마다 자동으로 읽습니다. CPA로 쓰는 계정의 잔여량은 몇 초 안에, 쓰지 않는 계정은 2시간마다 갱신됩니다.</dd>
+        <dt>API 비용</dt><dd>OpenAI API만 조회할 수 있습니다. 그 키의 전체 비용이며, 한국 시각 매월 1일 오전 9시(UTC 자정)부터 집계하며 OpenAI의 보고가 하루쯤 늦을 수 있습니다.</dd>
+      </dl>
+    </details>
+  </main>
+</div>
+</body>
+</html>

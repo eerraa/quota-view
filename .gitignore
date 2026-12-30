@@ -1,0 +1,22 @@
+# Runtime data, credentials and local settings
+/data/
+/backup/
+/handoff/
+/collector/
+/app/
+/app.next/
+/app.prev/
+/artifacts/
+*.token.txt
+*.private.*
+*.pem
+*.key
+.env
+.env.*
+*.log
+*.tmp
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+Thumbs.db
